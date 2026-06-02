@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Restaurar Usuário{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="text-blue">Restaurar Usuário</h2>
+    </div>
+</div>
+
+<div class="br-card p-4">
+    <p>Tem certeza que deseja restaurar o usuário <strong>{{ usuario.nome }}</strong>?</p>
+    <p class="text-muted small">O usuário será reativado no sistema.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mt-3 d-flex gap-2">
+            <button type="submit" class="br-button primary">Confirmar Restauração</button>
+            <a href="{% url 'usuario:usuario-list' %}" class="br-button secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock content %}

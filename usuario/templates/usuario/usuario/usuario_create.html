@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Novo Usuário{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="text-blue">Novo Usuário</h2>
+    </div>
+</div>
+
+<div class="br-card p-4">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        {% if list_inlines %}
+            {% for formset in list_inlines %}
+                {{ formset.management_form }}
+                {% for inline_form in formset %}
+                    {{ inline_form.as_p }}
+                {% endfor %}
+            {% endfor %}
+        {% endif %}
+        <div class="mt-3 d-flex gap-2">
+            <button type="submit" class="br-button primary">Salvar</button>
+            <a href="{% url 'usuario:usuario-list' %}" class="br-button secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock content %}

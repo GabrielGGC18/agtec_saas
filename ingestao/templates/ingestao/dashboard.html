@@ -1,0 +1,102 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Dashboard de Ingestao{% endblock title %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="text-blue">Dashboard de Ingestao</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 col-sm-12 mb-3">
+        <div class="br-card p-3 h-100">
+            <div class="card-header">
+                <span class="fas fa-database text-blue"></span>
+                <strong class="ms-2">Fontes de Dados</strong>
+            </div>
+            <div class="card-body">
+                <h3 class="text-blue">{{ total_fontes }}</h3>
+                <a href="{% url 'ingestao:fonte_dados_list' %}" class="br-button secondary small mt-2">Ver fontes</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-12 mb-3">
+        <div class="br-card p-3 h-100">
+            <div class="card-header">
+                <span class="fas fa-sync text-blue"></span>
+                <strong class="ms-2">Total de Ingestoes</strong>
+            </div>
+            <div class="card-body">
+                <h3 class="text-blue">{{ total_ingestoes }}</h3>
+                <a href="{% url 'ingestao:ingestao_list' %}" class="br-button secondary small mt-2">Ver ingestoes</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-12 mb-3">
+        <div class="br-card p-3 h-100">
+            <div class="card-header">
+                <span class="fas fa-exclamation-triangle" style="color: #e52207;"></span>
+                <strong class="ms-2">Ingestoes com Erro</strong>
+            </div>
+            <div class="card-body">
+                <h3 style="color: #e52207;">{{ ingestoes_erro }}</h3>
+                <a href="{% url 'ingestao:ingestao_list' %}?status=erro" class="br-button secondary small mt-2">Ver erros</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-12">
+        <a href="{% url 'ingestao:fonte_dados_create' %}" class="br-button primary me-2">Nova Fonte</a>
+        <a href="{% url 'ingestao:ingestao_create' %}" class="br-button secondary">Nova Ingestao</a>
+    </div>
+</div>
+
+<div class="br-card p-3">
+    <h4 class="text-blue mb-3">Ingestoes Recentes</h4>
+    {% if ingestoes_recentes %}
+    <div class="table-responsive">
+        <table class="br-table">
+            <thead>
+                <tr>
+                    <th>Fonte</th>
+                    <th>Status</th>
+                    <th>Criado em</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ing in ingestoes_recentes %}
+                <tr>
+                    <td>
+                        <a href="{% url 'ingestao:ingestao_detail' ing.pk %}">{{ ing.fonte.nome }}</a>
+                    </td>
+                    <td>
+                        {% if ing.status == "pendente" %}
+                            <span style="background:#adb5bd;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Pendente</span>
+                        {% elif ing.status == "em_andamento" %}
+                            <span style="background:#1351b4;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Em Andamento</span>
+                        {% elif ing.status == "concluida" %}
+                            <span style="background:#168821;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Concluida</span>
+                        {% elif ing.status == "erro" %}
+                            <span style="background:#e52207;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Erro</span>
+                        {% elif ing.status == "cancelada" %}
+                            <span style="background:#fa7d00;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Cancelada</span>
+                        {% else %}
+                            {{ ing.get_status_display }}
+                        {% endif %}
+                    </td>
+                    <td>{{ ing.created_at|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">Nenhuma ingestao registrada ainda.</p>
+    {% endif %}
+</div>
+{% endblock content %}

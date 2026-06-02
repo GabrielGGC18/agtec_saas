@@ -1,0 +1,8 @@
+from django.apps import AppConfig
+
+
+class IngestaoConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "ingestao"
+    verbose_name = "Ingestão de Dados"
+    icon = "fas fa-stream"

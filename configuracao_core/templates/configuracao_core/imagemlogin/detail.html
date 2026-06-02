@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Imagem de Login{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2 class="text-blue">Imagem de Login</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'configuracao_core:imagemlogin-update' imagem.pk %}" class="br-button secondary me-2">Editar</a>
+        <a href="{% url 'configuracao_core:imagemlogin-list' %}" class="br-button secondary">Voltar</a>
+    </div>
+</div>
+
+<div class="br-card p-4">
+    <table class="br-table">
+        <tbody>
+            <tr>
+                <th style="width:200px;">Imagem</th>
+                <td>
+                    {% if imagem.imagem %}
+                        <img src="{{ imagem.imagem.url }}" alt="Imagem de login" style="max-height:120px;">
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Ativo</th>
+                <td>{{ imagem.ativo|yesno:"Sim,Não" }}</td>
+            </tr>
+            <tr>
+                <th>Login de Usuário</th>
+                <td>{{ imagem.login_usuario|yesno:"Sim,Não" }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock content %}

@@ -1,0 +1,105 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Ingestoes{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2 class="text-blue">Ingestoes</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'ingestao:ingestao_create' %}" class="br-button primary">Nova Ingestao</a>
+    </div>
+</div>
+
+<div class="br-card p-3 mb-3">
+    <form method="get" class="d-flex align-items-center gap-2">
+        <label for="status-filter" class="mb-0">Filtrar por status:</label>
+        <select id="status-filter" name="status" class="form-select" style="max-width:200px;">
+            <option value="">Todos</option>
+            <option value="pendente" {% if request.GET.status == "pendente" %}selected{% endif %}>Pendente</option>
+            <option value="em_andamento" {% if request.GET.status == "em_andamento" %}selected{% endif %}>Em Andamento</option>
+            <option value="concluida" {% if request.GET.status == "concluida" %}selected{% endif %}>Concluida</option>
+            <option value="erro" {% if request.GET.status == "erro" %}selected{% endif %}>Erro</option>
+            <option value="cancelada" {% if request.GET.status == "cancelada" %}selected{% endif %}>Cancelada</option>
+        </select>
+        <button type="submit" class="br-button secondary small">Filtrar</button>
+        {% if request.GET.status %}
+        <a href="{% url 'ingestao:ingestao_list' %}" class="br-button secondary small">Limpar</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="br-card p-3">
+    {% if ingestoes %}
+    <div class="table-responsive">
+        <table class="br-table">
+            <thead>
+                <tr>
+                    <th>Fonte</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Processados</th>
+                    <th>Erros</th>
+                    <th>Criado em</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ing in ingestoes %}
+                <tr>
+                    <td>
+                        <a href="{% url 'ingestao:ingestao_detail' ing.pk %}">{{ ing.fonte.nome }}</a>
+                    </td>
+                    <td>
+                        {% if ing.status == "pendente" %}
+                            <span style="background:#adb5bd;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Pendente</span>
+                        {% elif ing.status == "em_andamento" %}
+                            <span style="background:#1351b4;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Em Andamento</span>
+                        {% elif ing.status == "concluida" %}
+                            <span style="background:#168821;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Concluida</span>
+                        {% elif ing.status == "erro" %}
+                            <span style="background:#e52207;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Erro</span>
+                        {% elif ing.status == "cancelada" %}
+                            <span style="background:#fa7d00;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Cancelada</span>
+                        {% else %}
+                            {{ ing.get_status_display }}
+                        {% endif %}
+                    </td>
+                    <td>{{ ing.total_registros }}</td>
+                    <td>{{ ing.registros_processados }}</td>
+                    <td>{{ ing.registros_erro }}</td>
+                    <td>{{ ing.created_at|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="d-flex justify-content-center mt-3">
+        <nav aria-label="Paginacao">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Anterior</a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Proxima</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <p class="text-muted">Nenhuma ingestao encontrada.</p>
+    {% endif %}
+</div>
+{% endblock content %}

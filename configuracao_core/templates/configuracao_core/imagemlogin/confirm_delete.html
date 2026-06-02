@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Excluir Imagem de Login{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="text-blue">Excluir Imagem de Login</h2>
+    </div>
+</div>
+
+<div class="br-card p-4">
+    <p>Tem certeza que deseja excluir esta imagem de login?</p>
+    <p class="text-muted small">Esta ação não pode ser desfeita.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mt-3 d-flex gap-2">
+            <button type="submit" class="br-button danger">Confirmar Exclusão</button>
+            <a href="{% url 'configuracao_core:imagemlogin-list' %}" class="br-button secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock content %}

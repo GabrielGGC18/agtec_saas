@@ -1,0 +1,137 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Ingestao {{ ingestao.pk|truncatechars:8 }}{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2 class="text-blue">Ingestao — {{ ingestao.fonte.nome }}</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'ingestao:ingestao_list' %}" class="br-button secondary">Voltar</a>
+    </div>
+</div>
+
+<div class="br-card p-4 mb-4">
+    <h4 class="text-blue mb-3">Atributos</h4>
+    <table class="br-table">
+        <tbody>
+            <tr>
+                <th style="width:200px;">Fonte</th>
+                <td><a href="{% url 'ingestao:fonte_dados_detail' ingestao.fonte.pk %}">{{ ingestao.fonte.nome }}</a></td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td>
+                    {% if ingestao.status == "pendente" %}
+                        <span style="background:#adb5bd;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Pendente</span>
+                    {% elif ingestao.status == "em_andamento" %}
+                        <span style="background:#1351b4;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Em Andamento</span>
+                    {% elif ingestao.status == "concluida" %}
+                        <span style="background:#168821;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Concluida</span>
+                    {% elif ingestao.status == "erro" %}
+                        <span style="background:#e52207;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Erro</span>
+                    {% elif ingestao.status == "cancelada" %}
+                        <span style="background:#fa7d00;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Cancelada</span>
+                    {% else %}
+                        {{ ingestao.get_status_display }}
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Arquivo</th>
+                <td>{% if ingestao.arquivo %}<a href="{{ ingestao.arquivo.url }}">{{ ingestao.arquivo.name }}</a>{% else %}—{% endif %}</td>
+            </tr>
+            <tr>
+                <th>Iniciada em</th>
+                <td>{{ ingestao.iniciada_em|date:"d/m/Y H:i"|default:"—" }}</td>
+            </tr>
+            <tr>
+                <th>Concluida em</th>
+                <td>{{ ingestao.concluida_em|date:"d/m/Y H:i"|default:"—" }}</td>
+            </tr>
+            <tr>
+                <th>Criado em</th>
+                <td>{{ ingestao.created_at|date:"d/m/Y H:i" }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="br-card p-4 mb-4">
+    <h4 class="text-blue mb-3">Progresso</h4>
+    <div class="row mb-2">
+        <div class="col-md-4">
+            <strong>Total:</strong> {{ ingestao.total_registros }}
+        </div>
+        <div class="col-md-4">
+            <strong>Processados:</strong> {{ ingestao.registros_processados }}
+        </div>
+        <div class="col-md-4">
+            <strong>Erros:</strong> {{ ingestao.registros_erro }}
+        </div>
+    </div>
+    {% if ingestao.total_registros > 0 %}
+    {% with pct=ingestao.registros_processados|floatformat:0 %}
+    <div class="br-progress" role="progressbar" aria-label="Progresso da ingestao">
+        <div
+            class="progress-bar"
+            style="width: {% widthratio ingestao.registros_processados ingestao.total_registros 100 %}%;"
+        >
+            {% widthratio ingestao.registros_processados ingestao.total_registros 100 %}%
+        </div>
+    </div>
+    {% endwith %}
+    {% endif %}
+</div>
+
+{% if ingestao.log %}
+<div class="br-card p-4 mb-4">
+    <h4 class="text-blue mb-3">Log</h4>
+    <pre style="background:#f4f4f4;padding:12px;border-radius:4px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;font-size:0.85em;">{{ ingestao.log }}</pre>
+</div>
+{% endif %}
+
+<div class="br-card p-4">
+    <h4 class="text-blue mb-3">Registros Ingeridos (primeiros 20)</h4>
+    {% with registros=ingestao.registros.all|slice:":20" %}
+    {% if registros %}
+    <div class="table-responsive">
+        <table class="br-table">
+            <thead>
+                <tr>
+                    <th>Hash</th>
+                    <th>Status</th>
+                    <th>Erro</th>
+                    <th>Criado em</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in registros %}
+                <tr>
+                    <td><code>{{ reg.hash_conteudo|truncatechars:16 }}</code></td>
+                    <td>
+                        {% if reg.status == "novo" %}
+                            <span style="background:#168821;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Novo</span>
+                        {% elif reg.status == "duplicado" %}
+                            <span style="background:#adb5bd;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Duplicado</span>
+                        {% elif reg.status == "erro" %}
+                            <span style="background:#e52207;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Erro</span>
+                        {% else %}
+                            {{ reg.get_status_display }}
+                        {% endif %}
+                    </td>
+                    <td>{{ reg.erro_detalhe|default:"—"|truncatechars:60 }}</td>
+                    <td>{{ reg.created_at|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">Nenhum registro ingerido ainda.</p>
+    {% endif %}
+    {% endwith %}
+</div>
+{% endblock content %}

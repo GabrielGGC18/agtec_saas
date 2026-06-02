@@ -1,0 +1,78 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Fontes de Dados{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2 class="text-blue">Fontes de Dados</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'ingestao:fonte_dados_create' %}" class="br-button primary">Nova Fonte</a>
+    </div>
+</div>
+
+<div class="br-card p-3">
+    {% if fontes %}
+    <div class="table-responsive">
+        <table class="br-table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Tipo</th>
+                    <th>Ativo</th>
+                    <th>Criado em</th>
+                    <th>Acoes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fonte in fontes %}
+                <tr>
+                    <td>{{ fonte.nome }}</td>
+                    <td>{{ fonte.get_tipo_display }}</td>
+                    <td>
+                        {% if fonte.ativo %}
+                            <span style="background:#168821;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Sim</span>
+                        {% else %}
+                            <span style="background:#adb5bd;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Nao</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ fonte.created_at|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'ingestao:fonte_dados_detail' fonte.pk %}" class="br-button secondary small me-1">Ver</a>
+                        <a href="{% url 'ingestao:fonte_dados_update' fonte.pk %}" class="br-button secondary small">Editar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="d-flex justify-content-center mt-3">
+        <nav aria-label="Paginacao">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Proxima</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <p class="text-muted">Nenhuma fonte de dados cadastrada.</p>
+    {% endif %}
+</div>
+{% endblock content %}

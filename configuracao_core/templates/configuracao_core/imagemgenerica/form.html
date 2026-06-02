@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}{% if object %}Editar Imagem Genérica{% else %}Nova Imagem Genérica{% endif %}{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="text-blue">{% if object %}Editar Imagem Genérica{% else %}Nova Imagem Genérica{% endif %}</h2>
+    </div>
+</div>
+
+<div class="br-card p-4">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="mt-3 d-flex gap-2">
+            <button type="submit" class="br-button primary">Salvar</button>
+            <a href="{% url 'configuracao_core:imagemgenerica-list' %}" class="br-button secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock content %}

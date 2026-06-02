@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}{{ imagem.titulo }}{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2 class="text-blue">{{ imagem.titulo }}</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'configuracao_core:imagemgenerica-update' imagem.pk %}" class="br-button secondary me-2">Editar</a>
+        <a href="{% url 'configuracao_core:imagemgenerica-list' %}" class="br-button secondary">Voltar</a>
+    </div>
+</div>
+
+<div class="br-card p-4">
+    <table class="br-table">
+        <tbody>
+            <tr>
+                <th style="width:200px;">Título</th>
+                <td>{{ imagem.titulo }}</td>
+            </tr>
+            <tr>
+                <th>Imagem</th>
+                <td>
+                    {% if imagem.imagem %}
+                        <img src="{{ imagem.imagem.url }}" alt="{{ imagem.titulo }}" style="max-height:120px;">
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock content %}

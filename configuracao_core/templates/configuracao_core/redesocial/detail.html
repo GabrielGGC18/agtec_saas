@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}{{ rede.nome }}{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2 class="text-blue">{{ rede.nome }}</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'configuracao_core:redesocial-update' rede.pk %}" class="br-button secondary me-2">Editar</a>
+        <a href="{% url 'configuracao_core:redesocial-list' %}" class="br-button secondary">Voltar</a>
+    </div>
+</div>
+
+<div class="br-card p-4">
+    <table class="br-table">
+        <tbody>
+            <tr>
+                <th style="width:200px;">Nome</th>
+                <td>{{ rede.nome }}</td>
+            </tr>
+            <tr>
+                <th>Link</th>
+                <td><a href="{{ rede.link }}" target="_blank" rel="noopener noreferrer">{{ rede.link }}</a></td>
+            </tr>
+            <tr>
+                <th>Ícone</th>
+                <td><i class="{{ rede.icone }}"></i> {{ rede.icone }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock content %}

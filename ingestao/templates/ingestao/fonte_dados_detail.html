@@ -1,0 +1,108 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Fonte: {{ fonte.nome }}{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2 class="text-blue">{{ fonte.nome }}</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'ingestao:fonte_dados_update' fonte.pk %}" class="br-button secondary me-2">Editar</a>
+        <a href="{% url 'ingestao:fonte_dados_list' %}" class="br-button secondary">Voltar</a>
+    </div>
+</div>
+
+<div class="br-card p-4 mb-4">
+    <h4 class="text-blue mb-3">Atributos</h4>
+    <table class="br-table">
+        <tbody>
+            <tr>
+                <th style="width:200px;">Nome</th>
+                <td>{{ fonte.nome }}</td>
+            </tr>
+            <tr>
+                <th>Tipo</th>
+                <td>{{ fonte.get_tipo_display }}</td>
+            </tr>
+            <tr>
+                <th>URL</th>
+                <td>{{ fonte.url|default:"—" }}</td>
+            </tr>
+            <tr>
+                <th>Descricao</th>
+                <td>{{ fonte.descricao|default:"—" }}</td>
+            </tr>
+            <tr>
+                <th>Configuracao</th>
+                <td><pre style="white-space:pre-wrap;word-break:break-all;margin:0;">{{ fonte.configuracao }}</pre></td>
+            </tr>
+            <tr>
+                <th>Ativo</th>
+                <td>
+                    {% if fonte.ativo %}
+                        <span style="background:#168821;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Sim</span>
+                    {% else %}
+                        <span style="background:#adb5bd;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Nao</span>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Criado em</th>
+                <td>{{ fonte.created_at|date:"d/m/Y H:i" }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="br-card p-4">
+    <h4 class="text-blue mb-3">Ultimas Ingestoes</h4>
+    {% with ultimas=fonte.ingestoes.all|slice:":10" %}
+    {% if ultimas %}
+    <div class="table-responsive">
+        <table class="br-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Processados</th>
+                    <th>Erros</th>
+                    <th>Criado em</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ing in ultimas %}
+                <tr>
+                    <td><a href="{% url 'ingestao:ingestao_detail' ing.pk %}">{{ ing.pk|truncatechars:8 }}</a></td>
+                    <td>
+                        {% if ing.status == "pendente" %}
+                            <span style="background:#adb5bd;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Pendente</span>
+                        {% elif ing.status == "em_andamento" %}
+                            <span style="background:#1351b4;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Em Andamento</span>
+                        {% elif ing.status == "concluida" %}
+                            <span style="background:#168821;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Concluida</span>
+                        {% elif ing.status == "erro" %}
+                            <span style="background:#e52207;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Erro</span>
+                        {% elif ing.status == "cancelada" %}
+                            <span style="background:#fa7d00;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Cancelada</span>
+                        {% else %}
+                            {{ ing.get_status_display }}
+                        {% endif %}
+                    </td>
+                    <td>{{ ing.total_registros }}</td>
+                    <td>{{ ing.registros_processados }}</td>
+                    <td>{{ ing.registros_erro }}</td>
+                    <td>{{ ing.created_at|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">Nenhuma ingestao para esta fonte.</p>
+    {% endif %}
+    {% endwith %}
+</div>
+{% endblock content %}

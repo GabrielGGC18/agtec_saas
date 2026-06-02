@@ -1,0 +1,67 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Imagens Genéricas{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2 class="text-blue">Imagens Genéricas</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'configuracao_core:imagemgenerica-create' %}" class="br-button primary">Nova Imagem</a>
+    </div>
+</div>
+
+<div class="br-card p-3">
+    {% if imagens %}
+    <div class="table-responsive">
+        <table class="br-table">
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Imagem</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for imagem in imagens %}
+                <tr>
+                    <td>{{ imagem.titulo }}</td>
+                    <td>
+                        {% if imagem.imagem %}
+                            <img src="{{ imagem.imagem.url }}" alt="{{ imagem.titulo }}" style="max-height:48px;">
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'configuracao_core:imagemgenerica-detail' imagem.pk %}" class="br-button secondary small me-1">Ver</a>
+                        <a href="{% url 'configuracao_core:imagemgenerica-update' imagem.pk %}" class="br-button secondary small me-1">Editar</a>
+                        <a href="{% url 'configuracao_core:imagemgenerica-delete' imagem.pk %}" class="br-button danger small">Excluir</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="d-flex justify-content-center mt-3">
+        <nav aria-label="Paginação">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Próxima</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <p class="text-muted">Nenhuma imagem genérica cadastrada.</p>
+    {% endif %}
+</div>
+{% endblock content %}

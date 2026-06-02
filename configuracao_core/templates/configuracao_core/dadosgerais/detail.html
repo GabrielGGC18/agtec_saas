@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Dados Gerais{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2 class="text-blue">Dados Gerais</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'configuracao_core:dadosgerais-update' dado.pk %}" class="br-button secondary me-2">Editar</a>
+        <a href="{% url 'configuracao_core:dadosgerais-list' %}" class="br-button secondary">Voltar</a>
+    </div>
+</div>
+
+<div class="br-card p-4">
+    <table class="br-table">
+        <tbody>
+            <tr>
+                <th style="width:200px;">Telefone</th>
+                <td>{{ dado.telefone }}</td>
+            </tr>
+            <tr>
+                <th>Endereço</th>
+                <td>{{ dado.endereco }}</td>
+            </tr>
+            <tr>
+                <th>Horário de Atendimento</th>
+                <td>{{ dado.horario_atendimento }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock content %}

@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Nova Ingestao{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="text-blue">Nova Ingestao</h2>
+    </div>
+</div>
+
+<div class="br-card p-4" style="max-width:600px;">
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="br-input mb-3{% if field.errors %} danger{% endif %}">
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+                {% if field.field.required %}<span style="color:#e52207;">*</span>{% endif %}
+            </label>
+            {{ field }}
+            {% if field.errors %}
+            <div class="feedback danger" role="alert">
+                {% for error in field.errors %}{{ error }}{% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="br-button primary">Iniciar Ingestao</button>
+            <a href="{% url 'ingestao:ingestao_list' %}" class="br-button secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock content %}

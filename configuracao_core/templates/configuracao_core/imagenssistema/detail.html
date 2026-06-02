@@ -1,0 +1,62 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Imagens do Sistema{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2 class="text-blue">Imagens do Sistema</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'configuracao_core:imagenssistema-update' imagens_sistema.pk %}" class="br-button secondary me-2">Editar</a>
+        <a href="{% url 'configuracao_core:imagenssistema-list' %}" class="br-button secondary">Voltar</a>
+    </div>
+</div>
+
+<div class="br-card p-4">
+    <table class="br-table">
+        <tbody>
+            <tr>
+                <th style="width:220px;">Favicon</th>
+                <td>
+                    {% if imagens_sistema.favicon %}
+                        <img src="{{ imagens_sistema.favicon.url }}" alt="Favicon" style="max-height:32px;">
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Imagem Principal no Rodapé</th>
+                <td>
+                    {% if imagens_sistema.footer_principal %}
+                        {{ imagens_sistema.footer_principal.titulo }}
+                        {% if imagens_sistema.footer_principal.imagem %}
+                            — <img src="{{ imagens_sistema.footer_principal.imagem.url }}" alt="" style="max-height:32px;">
+                        {% endif %}
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Imagens no Login</th>
+                <td>
+                    {% for img in imagens_sistema.login.all %}
+                        <span class="badge bg-secondary me-1">{{ img.titulo }}</span>
+                    {% empty %}
+                        <span class="text-muted">—</span>
+                    {% endfor %}
+                </td>
+            </tr>
+            <tr>
+                <th>Imagens no Rodapé</th>
+                <td>
+                    {% for img in imagens_sistema.footer.all %}
+                        <span class="badge bg-secondary me-1">{{ img.titulo }}</span>
+                    {% empty %}
+                        <span class="text-muted">—</span>
+                    {% endfor %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock content %}

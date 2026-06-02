@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGTEC//SAAS — Ingestão de Dados | Prefeitura de Palmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-base: #05070a;
+      --bg-surface: #0d1117;
+      --border-surface: #1e2d3d;
+      --amber: #f59e0b;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --text-primary: #e2e8f0;
+      --text-secondary: #64748b;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      cursor: none;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      background: var(--amber);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      z-index: 100;
+      background: rgba(5, 7, 10, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+    }
+
+    .navbar__logo {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+
+    .navbar__logo .slash {
+      color: var(--amber);
+    }
+
+    .navbar__link {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s ease;
+    }
+
+    .navbar__link:hover {
+      color: var(--amber);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding-top: 60px;
+      background-image: radial-gradient(circle, #1e2d3d 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    #three-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero__content {
+      position: relative;
+      z-index: 1;
+      padding: 0 2rem 0 4rem;
+      max-width: 900px;
+    }
+
+    .hero__badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-surface);
+      padding: 0.3rem 0.75rem;
+      margin-bottom: 2rem;
+      animation: fadeInUp 0.5s ease both;
+      animation-delay: 0.1s;
+    }
+
+    .hero__heading-wrapper {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      animation: fadeInUp 0.5s ease both;
+      animation-delay: 0.25s;
+    }
+
+    .hero__amber-line {
+      width: 4px;
+      height: 100%;
+      background: var(--amber);
+      flex-shrink: 0;
+      margin-top: 0.25rem;
+    }
+
+    .hero__title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(4rem, 10vw, 8rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+
+    .hero__title .line-dim {
+      color: var(--text-secondary);
+    }
+
+    .hero__subtitle {
+      font-family: var(--font-mono);
+      font-size: clamp(0.875rem, 1.5vw, 1rem);
+      color: var(--cyan);
+      margin-bottom: 2.5rem;
+      animation: fadeInUp 0.5s ease both;
+      animation-delay: 0.4s;
+    }
+
+    .hero__subtitle::before {
+      content: '> ';
+      color: var(--amber);
+    }
+
+    .hero__cta {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      border: 2px solid var(--amber);
+      padding: 0.875rem 2rem;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background 0.2s ease, color 0.2s ease;
+      animation: fadeInUp 0.5s ease both;
+      animation-delay: 0.55s;
+    }
+
+    .hero__cta:hover {
+      background: var(--amber);
+      color: var(--bg-base);
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-surface);
+      border-bottom: 1px solid var(--border-surface);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .stats-bar__item {
+      padding: 2rem;
+      border-right: 1px solid var(--border-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .stats-bar__item:last-child {
+      border-right: none;
+    }
+
+    .stats-bar__number {
+      font-family: var(--font-mono);
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-weight: 600;
+      color: var(--amber);
+      line-height: 1;
+    }
+
+    .stats-bar__label {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    /* ── FEATURES ── */
+    .features {
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .features__grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-surface);
+      border-left: 2px solid var(--amber);
+      padding: 2.5rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+      border-left-color: var(--amber);
+    }
+
+    .feature-card--large {
+      grid-row: span 2;
+    }
+
+    .feature-card__icon {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--amber);
+      margin-bottom: 1.5rem;
+    }
+
+    .feature-card__title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    .feature-card__desc {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .feature-card--large .feature-card__desc {
+      margin-top: 1rem;
+      font-size: 1rem;
+    }
+
+    .feature-card__tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      border: 1px solid var(--border-surface);
+      padding: 0.25rem 0.5rem;
+      margin-top: 1.5rem;
+    }
+
+    /* ── PIPELINE ── */
+    .pipeline {
+      padding: 6rem 2rem;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-surface);
+    }
+
+    .pipeline__inner {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .pipeline__label {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 3rem;
+    }
+
+    .pipeline__flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+
+    .pipeline__node {
+      font-family: var(--font-mono);
+      font-size: clamp(0.75rem, 1.5vw, 1rem);
+      font-weight: 600;
+      color: var(--text-primary);
+      border: 1px solid var(--border-surface);
+      padding: 1rem 1.5rem;
+      background: var(--bg-base);
+      white-space: nowrap;
+    }
+
+    .pipeline__arrow {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      color: var(--amber);
+      padding: 0 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .pipeline__desc {
+      margin-top: 2.5rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+
+    .pipeline__desc-item {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .pipeline__desc-item strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+    }
+
+    /* ── CTA FINAL ── */
+    .cta {
+      background: var(--bg-surface);
+      border-top: 4px solid var(--amber);
+      padding: 6rem 2rem;
+      text-align: center;
+    }
+
+    .cta__label {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .cta__title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+      text-transform: uppercase;
+    }
+
+    .cta__subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      margin-bottom: 3rem;
+    }
+
+    .cta__btn {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      border: 2px solid var(--text-primary);
+      padding: 0.875rem 2.5rem;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cta__btn:hover {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: var(--bg-base);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg-base);
+      border-top: 1px solid var(--border-surface);
+      padding: 1.75rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer__copy {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .footer__brand {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .footer__brand .slash {
+      color: var(--amber);
+    }
+
+    /* ── DRAG HINT ── */
+    .hero__drag-hint {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.08em;
+      opacity: 0;
+      animation: fadeInUp 0.6s ease 1.8s forwards;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #three-canvas {
+      cursor: grab;
+    }
+
+    #three-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .hero__content {
+        padding: 0 1.5rem;
+      }
+
+      .features__grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-card--large {
+        grid-row: span 1;
+      }
+
+      .stats-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-bar__item {
+        border-right: none;
+        border-bottom: 1px solid var(--border-surface);
+      }
+
+      .pipeline__flow {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .pipeline__arrow {
+        transform: rotate(90deg);
+      }
+
+      .pipeline__desc {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+
+  <canvas id="three-canvas" aria-hidden="true"></canvas>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" aria-label="Navegação principal">
+    <a href="/" class="navbar__logo" aria-label="AGTEC SAAS — página inicial">
+      AGTEC<span class="slash">//</span>SAAS
+    </a>
+    <a href="/usuario/login/" class="navbar__link">Sistema &rarr;</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" aria-label="Apresentação do sistema">
+    <div class="hero__content">
+      <span class="hero__badge">[PREFEITURA DE PALMAS // DTI]</span>
+      <span class="hero__drag-hint" aria-hidden="true">⟳ arraste para girar</span>
+      <div class="hero__heading-wrapper">
+        <div class="hero__amber-line" aria-hidden="true"></div>
+        <h1 class="hero__title">
+          INGESTÃO
+        </h1>
+      </div>
+      <p class="hero__subtitle">conecte fontes. processe dados. monitore tudo.</p>
+      <a href="/usuario/login/" class="hero__cta">ACESSAR SISTEMA &rarr;</a>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <section class="stats-bar" aria-label="Dados do sistema">
+    <div class="stats-bar__item">
+      <span class="stats-bar__number">03</span>
+      <span class="stats-bar__label">Tipos de Fonte</span>
+    </div>
+    <div class="stats-bar__item">
+      <span class="stats-bar__number">SHA-256</span>
+      <span class="stats-bar__label">Dedup por Hash</span>
+    </div>
+    <div class="stats-bar__item">
+      <span class="stats-bar__number">100%</span>
+      <span class="stats-bar__label">Rastreável</span>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" aria-label="Funcionalidades">
+    <div class="features__grid">
+
+      <article class="feature-card feature-card--large">
+        <div class="feature-card__icon">$_</div>
+        <h3 class="feature-card__title">Multiplas Fontes de Dados</h3>
+        <p class="feature-card__desc">
+          Conecte planilhas Excel, APIs REST e APIs SOAP externas em um único ponto de
+          controle. Cada fonte é configurada individualmente com credenciais, endpoints
+          e parâmetros de ingestão específicos.
+        </p>
+        <p class="feature-card__desc" style="margin-top:1rem;">
+          O sistema normaliza os dados independente do formato de origem, aplicando
+          as transformações necessárias antes do armazenamento.
+        </p>
+        <span class="feature-card__tag">EXCEL / REST / SOAP</span>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-card__icon">&#x2713;</div>
+        <h3 class="feature-card__title">Rastreabilidade Total</h3>
+        <p class="feature-card__desc">
+          Cada ingestão registra status, logs de execução e contagem de registros
+          processados. Auditoria completa por operação.
+        </p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-card__icon">&#x2261;</div>
+        <h3 class="feature-card__title">Deduplicação Automática</h3>
+        <p class="feature-card__desc">
+          Hash SHA-256 por registro identifica e descarta duplicatas antes do
+          armazenamento, garantindo integridade da base.
+        </p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section class="pipeline" aria-label="Fluxo de dados">
+    <div class="pipeline__inner">
+      <p class="pipeline__label">// fluxo de processamento</p>
+      <div class="pipeline__flow" aria-label="Pipeline: Fonte, Ingestão, Validação, Registro">
+        <div class="pipeline__node">FONTE</div>
+        <span class="pipeline__arrow" aria-hidden="true">──▶</span>
+        <div class="pipeline__node">INGESTÃO</div>
+        <span class="pipeline__arrow" aria-hidden="true">──▶</span>
+        <div class="pipeline__node">VALIDAÇÃO</div>
+        <span class="pipeline__arrow" aria-hidden="true">──▶</span>
+        <div class="pipeline__node">REGISTRO</div>
+      </div>
+      <div class="pipeline__desc" aria-hidden="true">
+        <div class="pipeline__desc-item">
+          <strong>FONTE</strong>
+          Excel, REST API ou SOAP. Configuração por fonte com credenciais.
+        </div>
+        <div class="pipeline__desc-item">
+          <strong>INGESTÃO</strong>
+          Leitura dos dados brutos e normalização de formato.
+        </div>
+        <div class="pipeline__desc-item">
+          <strong>VALIDAÇÃO</strong>
+          Verificação de schema, hash SHA-256 e deduplicação automática.
+        </div>
+        <div class="pipeline__desc-item">
+          <strong>REGISTRO</strong>
+          Persistência com log de auditoria, status e contadores.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="cta" aria-label="Acesso ao sistema">
+    <p class="cta__label">// governo digital</p>
+    <h2 class="cta__title">Dados sob<br>controle.</h2>
+    <p class="cta__subtitle">&gt; sistema de ingestão — Prefeitura de Palmas</p>
+    <a href="/usuario/login/" class="cta__btn">ACESSAR SISTEMA &rarr;</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer__copy">© 2026 Prefeitura de Palmas — DTI</span>
+    <span class="footer__brand">AGTEC<span class="slash">//</span>SAAS</span>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', (e) => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+  </script>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const canvas = document.getElementById('three-canvas');
+      if (!canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, canvas });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 7);
+
+      // ── LIGHTING ──────────────────────────────────────
+      scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+      const ambLight = new THREE.DirectionalLight(0x4488ff, 0.8);
+      ambLight.position.set(5, 5, 5);
+      scene.add(ambLight);
+      const amberLight = new THREE.PointLight(0xf59e0b, 3, 12);
+      amberLight.position.set(-3, 2, 3);
+      scene.add(amberLight);
+      const cyanLight = new THREE.PointLight(0x06b6d4, 2, 10);
+      cyanLight.position.set(3, -2, 2);
+      scene.add(cyanLight);
+
+      // ── CENTRAL DATA CRYSTAL (drag-rotatable group) ──
+      const modelGroup = new THREE.Group();
+      scene.add(modelGroup);
+
+      // Core icosahedron — solid
+      const coreGeo = new THREE.IcosahedronGeometry(1.05, 1);
+      const coreMat = new THREE.MeshPhongMaterial({
+        color: 0x0d1117,
+        emissive: 0x061020,
+        specular: 0x06b6d4,
+        shininess: 120,
+        transparent: true,
+        opacity: 0.92,
+      });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      modelGroup.add(coreMesh);
+
+      // Core wireframe overlay
+      const wireGeo = new THREE.IcosahedronGeometry(1.06, 1);
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x06b6d4,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.35,
+      });
+      modelGroup.add(new THREE.Mesh(wireGeo, wireMat));
+
+      // Outer shell — larger, very transparent
+      const shellGeo = new THREE.IcosahedronGeometry(1.4, 2);
+      const shellMat = new THREE.MeshBasicMaterial({
+        color: 0xf59e0b,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.08,
+      });
+      modelGroup.add(new THREE.Mesh(shellGeo, shellMat));
+
+      // Orbiting ring 1 — horizontal
+      const ring1Geo = new THREE.TorusGeometry(1.8, 0.012, 8, 80);
+      const ring1Mat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.55 });
+      const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+      ring1.rotation.x = Math.PI / 2;
+      modelGroup.add(ring1);
+
+      // Orbiting ring 2 — tilted
+      const ring2Geo = new THREE.TorusGeometry(2.1, 0.008, 8, 80);
+      const ring2Mat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.35 });
+      const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+      ring2.rotation.x = Math.PI / 3;
+      ring2.rotation.y = Math.PI / 5;
+      modelGroup.add(ring2);
+
+      // Orbiting ring 3 — vertical
+      const ring3Geo = new THREE.TorusGeometry(1.65, 0.006, 8, 60);
+      const ring3Mat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.3 });
+      const ring3 = new THREE.Mesh(ring3Geo, ring3Mat);
+      ring3.rotation.y = Math.PI / 2;
+      modelGroup.add(ring3);
+
+      // Orbiting nodes — small spheres on ring 1
+      const nodeGeo = new THREE.SphereGeometry(0.045, 8, 8);
+      const nodeMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        const node = new THREE.Mesh(nodeGeo, nodeMat);
+        node.position.set(Math.cos(angle) * 1.8, 0, Math.sin(angle) * 1.8);
+        modelGroup.add(node);
+      }
+
+      // position model to the right of center
+      modelGroup.position.set(2.2, 0, 0);
+
+      // ── BACKGROUND PARTICLE NETWORK ───────────────────
+      const bgGroup = new THREE.Group();
+      scene.add(bgGroup);
+      const NODE_COUNT = 90;
+      const pts = [];
+      for (let i = 0; i < NODE_COUNT; i++) {
+        const phi = Math.acos(2 * Math.random() - 1);
+        const theta = Math.random() * Math.PI * 2;
+        const r = 3 + Math.random() * 2.5;
+        pts.push(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));
+      }
+      const ptGeo = new THREE.BufferGeometry();
+      ptGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      bgGroup.add(new THREE.Points(ptGeo, new THREE.PointsMaterial({ color: 0xf59e0b, size: 0.03, transparent: true, opacity: 0.6 })));
+      const linePts = [];
+      for (let i = 0; i < NODE_COUNT; i++) {
+        for (let j = i + 1; j < NODE_COUNT; j++) {
+          const dx = pts[i*3]-pts[j*3], dy = pts[i*3+1]-pts[j*3+1], dz = pts[i*3+2]-pts[j*3+2];
+          if (dx*dx+dy*dy+dz*dz < 4) linePts.push(pts[i*3],pts[i*3+1],pts[i*3+2],pts[j*3],pts[j*3+1],pts[j*3+2]);
+        }
+      }
+      const lGeo = new THREE.BufferGeometry();
+      lGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePts, 3));
+      bgGroup.add(new THREE.LineSegments(lGeo, new THREE.LineBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.12 })));
+
+      // ── DRAG ROTATION STATE ───────────────────────────
+      let isDragging = false;
+      let prevMouse = { x: 0, y: 0 };
+      let velocity = { x: 0, y: 0 };
+      let targetRot = { x: modelGroup.rotation.x, y: modelGroup.rotation.y };
+
+      const heroSection = document.querySelector('.hero');
+
+      function onPointerDown(e) {
+        isDragging = true;
+        const pt = e.touches ? e.touches[0] : e;
+        prevMouse = { x: pt.clientX, y: pt.clientY };
+        velocity = { x: 0, y: 0 };
+        canvas.style.cursor = 'grabbing';
+      }
+
+      function onPointerMove(e) {
+        const pt = e.touches ? e.touches[0] : e;
+        if (isDragging) {
+          const dx = pt.clientX - prevMouse.x;
+          const dy = pt.clientY - prevMouse.y;
+          velocity.x = dy * 0.008;
+          velocity.y = dx * 0.008;
+          targetRot.x += velocity.x;
+          targetRot.y += velocity.y;
+          prevMouse = { x: pt.clientX, y: pt.clientY };
+        } else {
+          // Subtle parallax on hover
+          const nx = (pt.clientX / window.innerWidth - 0.5) * 0.3;
+          const ny = (pt.clientY / window.innerHeight - 0.5) * 0.3;
+          modelGroup.position.x = 2.2 + nx * 0.5;
+          modelGroup.position.y = -ny * 0.3;
+        }
+      }
+
+      function onPointerUp() {
+        isDragging = false;
+        canvas.style.cursor = 'none';
+      }
+
+      window.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+      window.addEventListener('touchstart', onPointerDown, { passive: true });
+      window.addEventListener('touchmove', onPointerMove, { passive: true });
+      window.addEventListener('touchend', onPointerUp);
+
+      // ── ANIMATE ───────────────────────────────────────
+      let t = 0;
+      function animate() {
+        requestAnimationFrame(animate);
+        t += 0.016;
+
+        // Inertia: damp velocity, apply to targetRot
+        velocity.x *= 0.92;
+        velocity.y *= 0.92;
+        if (!isDragging) {
+          targetRot.x += velocity.x;
+          targetRot.y += velocity.y;
+          // Auto-spin when idle
+          targetRot.y += 0.004;
+          targetRot.x += Math.sin(t * 0.3) * 0.0005;
+        }
+
+        // Smooth lerp to target
+        modelGroup.rotation.x += (targetRot.x - modelGroup.rotation.x) * 0.08;
+        modelGroup.rotation.y += (targetRot.y - modelGroup.rotation.y) * 0.08;
+
+        // Ring self-rotation
+        ring1.rotation.z += 0.003;
+        ring2.rotation.z -= 0.002;
+        ring3.rotation.x += 0.0015;
+
+        // Amber light pulsing
+        amberLight.intensity = 2.5 + Math.sin(t * 1.5) * 0.8;
+
+        // Background slow drift
+        bgGroup.rotation.y += 0.0003;
+        bgGroup.rotation.x += 0.0001;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    });
+  </script>
+
+</body>
+</html>

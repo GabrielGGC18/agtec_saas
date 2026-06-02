@@ -1,0 +1,64 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Configurações{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="text-blue">Configurações do Sistema</h2>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="br-card p-3">
+            <h5><i class="fa fa-user me-2"></i>Gestores</h5>
+            <p class="text-muted small">Gerenciar gestores do sistema.</p>
+            <a href="{% url 'configuracao_core:gestor-list' %}" class="br-button secondary small">Acessar</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="br-card p-3">
+            <h5><i class="fa fa-image me-2"></i>Imagens de Login</h5>
+            <p class="text-muted small">Configurar imagens da tela de login.</p>
+            <a href="{% url 'configuracao_core:imagemlogin-list' %}" class="br-button secondary small">Acessar</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="br-card p-3">
+            <h5><i class="fa fa-image me-2"></i>Logos do Sistema</h5>
+            <p class="text-muted small">Gerenciar logotipos do sistema.</p>
+            <a href="{% url 'configuracao_core:logosistema-list' %}" class="br-button secondary small">Acessar</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="br-card p-3">
+            <h5><i class="fa fa-info me-2"></i>Dados Gerais</h5>
+            <p class="text-muted small">Telefone, endereço e horários.</p>
+            <a href="{% url 'configuracao_core:dadosgerais-list' %}" class="br-button secondary small">Acessar</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="br-card p-3">
+            <h5><i class="fa fa-image me-2"></i>Imagens Genéricas</h5>
+            <p class="text-muted small">Banco de imagens do sistema.</p>
+            <a href="{% url 'configuracao_core:imagemgenerica-list' %}" class="br-button secondary small">Acessar</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="br-card p-3">
+            <h5><i class="fa fa-share-alt me-2"></i>Redes Sociais</h5>
+            <p class="text-muted small">Links e ícones de redes sociais.</p>
+            <a href="{% url 'configuracao_core:redesocial-list' %}" class="br-button secondary small">Acessar</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="br-card p-3">
+            <h5><i class="fa fa-image me-2"></i>Imagens do Sistema</h5>
+            <p class="text-muted small">Imagens de login, rodapé e favicon.</p>
+            <a href="{% url 'configuracao_core:imagenssistema-list' %}" class="br-button secondary small">Acessar</a>
+        </div>
+    </div>
+</div>
+{% endblock content %}

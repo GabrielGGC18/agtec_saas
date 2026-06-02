@@ -1,0 +1,73 @@
+{% extends "core/base.html" %}
+{% load base %}
+
+{% block title %}Logos do Sistema{% endblock title %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2 class="text-blue">Logos do Sistema</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'configuracao_core:logosistema-create' %}" class="br-button primary">Nova Logo</a>
+    </div>
+</div>
+
+<div class="br-card p-3">
+    {% if logos %}
+    <div class="table-responsive">
+        <table class="br-table">
+            <thead>
+                <tr>
+                    <th>Imagem</th>
+                    <th>Ativo</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for logo in logos %}
+                <tr>
+                    <td>
+                        {% if logo.imagem %}
+                            <img src="{{ logo.imagem.url }}" alt="Logo" style="max-height:48px;">
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>
+                        {% if logo.ativo %}
+                            <span style="background:#168821;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Sim</span>
+                        {% else %}
+                            <span style="background:#adb5bd;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.85em;">Não</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'configuracao_core:logosistema-detail' logo.pk %}" class="br-button secondary small me-1">Ver</a>
+                        <a href="{% url 'configuracao_core:logosistema-update' logo.pk %}" class="br-button secondary small me-1">Editar</a>
+                        <a href="{% url 'configuracao_core:logosistema-delete' logo.pk %}" class="br-button danger small">Excluir</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="d-flex justify-content-center mt-3">
+        <nav aria-label="Paginação">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Próxima</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <p class="text-muted">Nenhuma logo cadastrada.</p>
+    {% endif %}
+</div>
+{% endblock content %}
